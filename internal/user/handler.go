@@ -121,3 +121,47 @@ func (h *Handler) DeleteUser(ctx context.Context,req *userpb.DeleteUserRequest) 
 
 
 }
+
+
+func (h *Handler) UpdateUser(ctx context.Context,req *userpb.UpdateUserRequest) (*userpb.UserResponse, error){
+	
+	if req.Id <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "invalid user id")
+	}
+
+	if req.GetName() == "" || req.GetEmail() == "" {
+        return nil, status.Error(codes.InvalidArgument, "name and email are required")
+    }
+
+	result := h.db.Model(&User{}).
+        Where("id = ?", req.GetId()).
+        Updates(map[string]interface{}{
+            "name":  req.GetName(),
+            "email": req.GetEmail(),
+            "age":   req.GetAge(),
+        })
+
+    if result.Error != nil {
+        return nil, status.Error(codes.Internal, "failed to update user")
+    }
+
+    if result.RowsAffected == 0 {
+        return nil, status.Error(codes.NotFound, "user not found")
+    }
+
+    var user User
+
+    if err := h.db.First(&user, req.GetId()).Error; err != nil {
+        return nil, status.Error(codes.Internal, "failed to retrieve updated user")
+    }
+
+    return &userpb.UserResponse{
+        User: &userpb.User{
+            Id:    user.ID,
+            Name:  user.Name,
+            Email: user.Email,
+            Age:   user.Age,
+        },
+    }, nil
+
+}
