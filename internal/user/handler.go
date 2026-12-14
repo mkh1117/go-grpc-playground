@@ -124,7 +124,7 @@ func (h *Handler) DeleteUser(ctx context.Context,req *userpb.DeleteUserRequest) 
 
 
 func (h *Handler) UpdateUser(ctx context.Context,req *userpb.UpdateUserRequest) (*userpb.UserResponse, error){
-	
+
 	if req.Id <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "invalid user id")
 	}
@@ -162,6 +162,88 @@ func (h *Handler) UpdateUser(ctx context.Context,req *userpb.UpdateUserRequest) 
             Email: user.Email,
             Age:   user.Age,
         },
+    }, nil
+
+}
+
+
+func (h *Handler) ListUsers(ctx context.Context,req *userpb.ListUsersRequest) (*userpb.ListUsersResponse, error){
+
+	page := req.GetPage()
+    pageSize := req.GetPageSize()
+
+    // Default pagination
+    if page == 0 {
+        page = 1
+    }
+
+    if pageSize == 0 {
+        pageSize = 10
+    }
+
+   
+    if pageSize > 100 {
+        pageSize = 100
+    }
+
+    var users []User
+    var totalCount int64
+
+    query := h.db.WithContext(ctx).Model(&User{})
+
+   
+    search := req.GetSearch()
+
+    if search != "" {
+        searchQuery := "%" + search + "%"
+
+        query = query.Where(
+            "name ILIKE ? OR email ILIKE ?",
+            searchQuery,
+            searchQuery,
+        )
+    }
+
+    
+    if err := query.Count(&totalCount).Error; err != nil {
+        return nil, status.Error(
+            codes.Internal,
+            "failed to count users",
+        )
+    }
+
+   
+    offset := int((page - 1) * pageSize)
+
+    if err := query.
+        Order("id ASC").
+        Limit(int(pageSize)).
+        Offset(offset).
+        Find(&users).Error; err != nil {
+
+        return nil, status.Error(
+            codes.Internal,
+            "failed to retrieve users",
+        )
+    }
+
+  
+    pbUsers := make([]*userpb.User, 0, len(users))
+
+    for _, user := range users {
+        pbUsers = append(pbUsers, &userpb.User{
+            Id:    user.ID,
+            Name:  user.Name,
+            Email: user.Email,
+            Age:   user.Age,
+        })
+    }
+
+    return &userpb.ListUsersResponse{
+        Users:      pbUsers,
+        TotalCount: uint64(totalCount),
+        Page:       page,
+        PageSize:   pageSize,
     }, nil
 
 }

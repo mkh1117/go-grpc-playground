@@ -23,7 +23,7 @@ func main() {
 
 	userHandler := user.NewHandler(db)
 
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(grpc.UnaryInterceptor(LoggingUnaryInterceptor()),)
 
 	userpb.RegisterUserServiceServer(
     grpcServer,

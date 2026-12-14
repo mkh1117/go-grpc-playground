@@ -545,6 +545,42 @@ func (x *UserResponse) GetUser() *User {
 	return nil
 }
 
+type Empty struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Empty) Reset() {
+	*x = Empty{}
+	mi := &file_proto_user_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Empty) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Empty) ProtoMessage() {}
+
+func (x *Empty) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_user_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Empty.ProtoReflect.Descriptor instead.
+func (*Empty) Descriptor() ([]byte, []int) {
+	return file_proto_user_proto_rawDescGZIP(), []int{9}
+}
+
 var File_proto_user_proto protoreflect.FileDescriptor
 
 const file_proto_user_proto_rawDesc = "" +
@@ -587,7 +623,8 @@ const file_proto_user_proto_rawDesc = "" +
 	"\tpage_size\x18\x04 \x01(\rR\bpageSize\".\n" +
 	"\fUserResponse\x12\x1e\n" +
 	"\x04user\x18\x01 \x01(\v2\n" +
-	".user.UserR\x04user2\xb7\x02\n" +
+	".user.UserR\x04user\"\a\n" +
+	"\x05Empty2\xe1\x02\n" +
 	"\vUserService\x129\n" +
 	"\n" +
 	"CreateUser\x12\x17.user.CreateUserRequest\x1a\x12.user.UserResponse\x123\n" +
@@ -596,7 +633,9 @@ const file_proto_user_proto_rawDesc = "" +
 	"UpdateUser\x12\x17.user.UpdateUserRequest\x1a\x12.user.UserResponse\x12?\n" +
 	"\n" +
 	"DeleteUser\x12\x17.user.DeleteUserRequest\x1a\x18.user.DeleteUserResponse\x12<\n" +
-	"\tListUsers\x12\x16.user.ListUsersRequest\x1a\x17.user.ListUsersResponseB9Z7github.com/mkh1117/go-grpc-playground/gen/userpb;userpbb\x06proto3"
+	"\tListUsers\x12\x16.user.ListUsersRequest\x1a\x17.user.ListUsersResponse\x12(\n" +
+	"\vStreamUsers\x12\v.user.Empty\x1a\n" +
+	".user.User0\x01B9Z7github.com/mkh1117/go-grpc-playground/gen/userpb;userpbb\x06proto3"
 
 var (
 	file_proto_user_proto_rawDescOnce sync.Once
@@ -610,7 +649,7 @@ func file_proto_user_proto_rawDescGZIP() []byte {
 	return file_proto_user_proto_rawDescData
 }
 
-var file_proto_user_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_proto_user_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_proto_user_proto_goTypes = []any{
 	(*User)(nil),                  // 0: user.User
 	(*CreateUserRequest)(nil),     // 1: user.CreateUserRequest
@@ -621,28 +660,31 @@ var file_proto_user_proto_goTypes = []any{
 	(*ListUsersRequest)(nil),      // 6: user.ListUsersRequest
 	(*ListUsersResponse)(nil),     // 7: user.ListUsersResponse
 	(*UserResponse)(nil),          // 8: user.UserResponse
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(*Empty)(nil),                 // 9: user.Empty
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
 }
 var file_proto_user_proto_depIdxs = []int32{
-	9, // 0: user.User.created_at:type_name -> google.protobuf.Timestamp
-	9, // 1: user.User.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 2: user.ListUsersResponse.users:type_name -> user.User
-	0, // 3: user.UserResponse.user:type_name -> user.User
-	1, // 4: user.UserService.CreateUser:input_type -> user.CreateUserRequest
-	2, // 5: user.UserService.GetUser:input_type -> user.GetUserRequest
-	3, // 6: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
-	4, // 7: user.UserService.DeleteUser:input_type -> user.DeleteUserRequest
-	6, // 8: user.UserService.ListUsers:input_type -> user.ListUsersRequest
-	8, // 9: user.UserService.CreateUser:output_type -> user.UserResponse
-	8, // 10: user.UserService.GetUser:output_type -> user.UserResponse
-	8, // 11: user.UserService.UpdateUser:output_type -> user.UserResponse
-	5, // 12: user.UserService.DeleteUser:output_type -> user.DeleteUserResponse
-	7, // 13: user.UserService.ListUsers:output_type -> user.ListUsersResponse
-	9, // [9:14] is the sub-list for method output_type
-	4, // [4:9] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	10, // 0: user.User.created_at:type_name -> google.protobuf.Timestamp
+	10, // 1: user.User.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 2: user.ListUsersResponse.users:type_name -> user.User
+	0,  // 3: user.UserResponse.user:type_name -> user.User
+	1,  // 4: user.UserService.CreateUser:input_type -> user.CreateUserRequest
+	2,  // 5: user.UserService.GetUser:input_type -> user.GetUserRequest
+	3,  // 6: user.UserService.UpdateUser:input_type -> user.UpdateUserRequest
+	4,  // 7: user.UserService.DeleteUser:input_type -> user.DeleteUserRequest
+	6,  // 8: user.UserService.ListUsers:input_type -> user.ListUsersRequest
+	9,  // 9: user.UserService.StreamUsers:input_type -> user.Empty
+	8,  // 10: user.UserService.CreateUser:output_type -> user.UserResponse
+	8,  // 11: user.UserService.GetUser:output_type -> user.UserResponse
+	8,  // 12: user.UserService.UpdateUser:output_type -> user.UserResponse
+	5,  // 13: user.UserService.DeleteUser:output_type -> user.DeleteUserResponse
+	7,  // 14: user.UserService.ListUsers:output_type -> user.ListUsersResponse
+	0,  // 15: user.UserService.StreamUsers:output_type -> user.User
+	10, // [10:16] is the sub-list for method output_type
+	4,  // [4:10] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_proto_user_proto_init() }
@@ -656,7 +698,7 @@ func file_proto_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_user_proto_rawDesc), len(file_proto_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

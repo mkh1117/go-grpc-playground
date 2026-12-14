@@ -18,6 +18,8 @@ service UserService {
     rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
 
     rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+
+    rpc StreamUsers(Empty) returns (stream User);
 }
 
 // User Model
@@ -77,3 +79,7 @@ message ListUsersResponse {
 message UserResponse {
     User user = 1;
 }
+
+
+message Empty {}
+
