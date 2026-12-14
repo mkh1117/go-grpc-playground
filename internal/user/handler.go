@@ -91,3 +91,33 @@ func (h *Handler) GetUser(ctx context.Context, req *userpb.GetUserRequest) (*use
 }, nil
 
 }
+
+func (h *Handler) DeleteUser(ctx context.Context,req *userpb.DeleteUserRequest) (*userpb.DeleteUserResponse, error){
+	if req.GetId() <= 0 {
+		return nil, status.Error(codes.InvalidArgument, "invalid user id")
+	}
+
+	var DeleteUser User
+
+	result := h.db.Delete(&DeleteUser,req.GetId())
+
+	if result.Error != nil{
+		return nil, status.Error(
+            codes.Internal,
+            "failed to delete user",
+        )
+	}
+
+	if result.RowsAffected == 0 {
+        return nil, status.Error(
+            codes.NotFound,
+            "user not found",
+        )
+    }
+
+    return &userpb.DeleteUserResponse{
+        Success: true,
+    }, nil
+
+
+}
