@@ -1,0 +1,79 @@
+
+syntax = "proto3";
+
+package user;
+
+option go_package = "github.com/mkh1117/go-grpc-playground/gen/userpb;userpb";
+
+import "google/protobuf/timestamp.proto";
+
+// User Service
+service UserService {
+    rpc CreateUser(CreateUserRequest) returns (UserResponse);
+
+    rpc GetUser(GetUserRequest) returns (UserResponse);
+
+    rpc UpdateUser(UpdateUserRequest) returns (UserResponse);
+
+    rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse);
+
+    rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+}
+
+// User Model
+message User {
+    uint64 id = 1;
+    string name = 2;
+    string email = 3;
+    uint32 age = 4;
+    google.protobuf.Timestamp created_at = 5;
+    google.protobuf.Timestamp updated_at = 6;
+}
+
+// Create User
+message CreateUserRequest {
+    string name = 1;
+    string email = 2;
+    uint32 age = 3;
+}
+
+// Get User
+message GetUserRequest {
+    uint64 id = 1;
+}
+
+// Update User
+message UpdateUserRequest {
+    uint64 id = 1;
+    string name = 2;
+    string email = 3;
+    uint32 age = 4;
+}
+
+// Delete User
+message DeleteUserRequest {
+    uint64 id = 1;
+}
+
+message DeleteUserResponse {
+    bool success = 1;
+}
+
+// List Users
+message ListUsersRequest {
+    uint32 page = 1;
+    uint32 page_size = 2;
+    string search = 3;
+}
+
+message ListUsersResponse {
+    repeated User users = 1;
+    uint64 total_count = 2;
+    uint32 page = 3;
+    uint32 page_size = 4;
+}
+
+// General User Response
+message UserResponse {
+    User user = 1;
+}
