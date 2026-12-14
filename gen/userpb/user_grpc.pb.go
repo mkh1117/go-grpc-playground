@@ -25,6 +25,7 @@ const (
 	UserService_DeleteUser_FullMethodName  = "/user.UserService/DeleteUser"
 	UserService_ListUsers_FullMethodName   = "/user.UserService/ListUsers"
 	UserService_StreamUsers_FullMethodName = "/user.UserService/StreamUsers"
+	UserService_CreateUsers_FullMethodName = "/user.UserService/CreateUsers"
 )
 
 // UserServiceClient is the client API for UserService service.
@@ -39,6 +40,7 @@ type UserServiceClient interface {
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*DeleteUserResponse, error)
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersResponse, error)
 	StreamUsers(ctx context.Context, in *Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[User], error)
+	CreateUsers(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[CreateUserRequest, CreateUsersResponse], error)
 }
 
 type userServiceClient struct {
@@ -118,6 +120,19 @@ func (c *userServiceClient) StreamUsers(ctx context.Context, in *Empty, opts ...
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type UserService_StreamUsersClient = grpc.ServerStreamingClient[User]
 
+func (c *userServiceClient) CreateUsers(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[CreateUserRequest, CreateUsersResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &UserService_ServiceDesc.Streams[1], UserService_CreateUsers_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[CreateUserRequest, CreateUsersResponse]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type UserService_CreateUsersClient = grpc.ClientStreamingClient[CreateUserRequest, CreateUsersResponse]
+
 // UserServiceServer is the server API for UserService service.
 // All implementations must embed UnimplementedUserServiceServer
 // for forward compatibility.
@@ -130,6 +145,7 @@ type UserServiceServer interface {
 	DeleteUser(context.Context, *DeleteUserRequest) (*DeleteUserResponse, error)
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersResponse, error)
 	StreamUsers(*Empty, grpc.ServerStreamingServer[User]) error
+	CreateUsers(grpc.ClientStreamingServer[CreateUserRequest, CreateUsersResponse]) error
 	mustEmbedUnimplementedUserServiceServer()
 }
 
@@ -157,6 +173,9 @@ func (UnimplementedUserServiceServer) ListUsers(context.Context, *ListUsersReque
 }
 func (UnimplementedUserServiceServer) StreamUsers(*Empty, grpc.ServerStreamingServer[User]) error {
 	return status.Error(codes.Unimplemented, "method StreamUsers not implemented")
+}
+func (UnimplementedUserServiceServer) CreateUsers(grpc.ClientStreamingServer[CreateUserRequest, CreateUsersResponse]) error {
+	return status.Error(codes.Unimplemented, "method CreateUsers not implemented")
 }
 func (UnimplementedUserServiceServer) mustEmbedUnimplementedUserServiceServer() {}
 func (UnimplementedUserServiceServer) testEmbeddedByValue()                     {}
@@ -280,6 +299,13 @@ func _UserService_StreamUsers_Handler(srv interface{}, stream grpc.ServerStream)
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type UserService_StreamUsersServer = grpc.ServerStreamingServer[User]
 
+func _UserService_CreateUsers_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(UserServiceServer).CreateUsers(&grpc.GenericServerStream[CreateUserRequest, CreateUsersResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type UserService_CreateUsersServer = grpc.ClientStreamingServer[CreateUserRequest, CreateUsersResponse]
+
 // UserService_ServiceDesc is the grpc.ServiceDesc for UserService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -313,6 +339,11 @@ var UserService_ServiceDesc = grpc.ServiceDesc{
 			StreamName:    "StreamUsers",
 			Handler:       _UserService_StreamUsers_Handler,
 			ServerStreams: true,
+		},
+		{
+			StreamName:    "CreateUsers",
+			Handler:       _UserService_CreateUsers_Handler,
+			ClientStreams: true,
 		},
 	},
 	Metadata: "proto/user.proto",

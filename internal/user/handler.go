@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/mkh1117/go-grpc-playground/gen/userpb"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -21,6 +22,8 @@ func NewHandler(db *gorm.DB) *Handler{
 		db: db,
 	}
 }
+
+
 
 
 
@@ -245,5 +248,38 @@ func (h *Handler) ListUsers(ctx context.Context,req *userpb.ListUsersRequest) (*
         Page:       page,
         PageSize:   pageSize,
     }, nil
+
+}
+
+
+func (h *Handler) StreamUsers( _ *userpb.Empty, stream grpc.ServerStreamingServer[userpb.User]) error{
+
+	var users []User
+
+  
+    if err := h.db.WithContext(stream.Context()).Order("id ASC").Find(&users).Error; err != nil {
+
+        return status.Errorf(codes.Internal, "failed to fetch users: %v", err)
+
+    }
+
+   
+    for _, u := range users {
+
+        user := &userpb.User{
+            Id:        u.ID,
+            Name:      u.Name,
+            Email:     u.Email,
+            Age:       u.Age,
+            CreatedAt: timestamppb.New(u.CreatedAt),
+            UpdatedAt: timestamppb.New(u.UpdatedAt),
+        }
+
+        if err := stream.Send(user); err != nil {
+            return err
+        }
+    }
+
+    return nil
 
 }

@@ -20,6 +20,8 @@ service UserService {
     rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
 
     rpc StreamUsers(Empty) returns (stream User);
+
+    rpc CreateUsers(stream CreateUserRequest) returns (CreateUsersResponse);
 }
 
 // User Model
@@ -82,4 +84,9 @@ message UserResponse {
 
 
 message Empty {}
+
+//multi user create
+message CreateUsersResponse {
+    uint32 created_count = 1;
+}
 
