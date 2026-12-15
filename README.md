@@ -41,6 +41,7 @@ go-grpc-playground/
 │   │   └── postgresql.go
 │   └── user/
 │       ├── handler.go
+|       ├── handler_test.go
 │       └── model.go
 ├── proto/
 │   └── user.proto
