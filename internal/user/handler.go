@@ -2,6 +2,7 @@ package user
 
 import (
 	"context"
+	"io"
 	"strings"
 
 	"github.com/mkh1117/go-grpc-playground/gen/userpb"
@@ -282,4 +283,44 @@ func (h *Handler) StreamUsers( _ *userpb.Empty, stream grpc.ServerStreamingServe
 
     return nil
 
+}
+
+
+
+func (h *Handler) CreateUsers(stream grpc.ClientStreamingServer[userpb.CreateUserRequest,userpb.CreateUsersResponse,]) error {
+
+    var users []User
+
+    // دریافت پیام‌ها از کلاینت
+    for {
+        req, err := stream.Recv()
+
+        if err == io.EOF {
+            break
+        }
+
+        if err != nil {
+            return err
+        }
+
+        user := User{
+            Name:  req.Name,
+            Email: req.Email,
+            Age:   req.Age,
+        }
+
+        users = append(users, user)
+    }
+
+    // ذخیره کاربران در دیتابیس
+    if len(users) > 0 {
+        if err := h.db.WithContext(stream.Context()).Create(&users).Error; err != nil {
+            return status.Errorf(codes.Internal, "failed to create users: %v", err)
+        }
+    }
+
+    // ارسال پاسخ نهایی به کلاینت
+    return stream.SendAndClose(&userpb.CreateUsersResponse{
+        CreatedCount: uint32(len(users)),
+    })
 }
